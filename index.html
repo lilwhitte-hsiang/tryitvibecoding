@@ -6,17 +6,21 @@
   <title>贪吃蛇</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f0f14;
-      --surface: #1a1a24;
-      --snake: #00ff88;
-      --snake-head: #00cc6a;
-      --food: #ff4757;
-      --grid: #2a2a3a;
-      --text: #e8e8ed;
-      --muted: #6b6b7b;
+      --bg: #fff5f7;
+      --surface: #ffffff;
+      --snake: #7dd3a8;
+      --snake-head: #5ec996;
+      --snake-shine: #b8f0d4;
+      --food: #ff8fa3;
+      --food-glow: #ffb3c1;
+      --grid: rgba(255, 182, 193, 0.25);
+      --text: #5c4a4e;
+      --muted: #b8a4a8;
+      --accent: #ff6b9d;
+      --shadow: rgba(255, 107, 157, 0.2);
     }
 
     * {
@@ -28,42 +32,47 @@
     body {
       min-height: 100vh;
       background: var(--bg);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
-      background-image: 
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 255, 136, 0.08), transparent),
-        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(255, 71, 87, 0.06), transparent);
+      background-image:
+        radial-gradient(ellipse 100% 80% at 50% 0%, rgba(255, 182, 193, 0.4), transparent 60%),
+        radial-gradient(ellipse 80% 60% at 100% 100%, rgba(190, 220, 255, 0.35), transparent 50%),
+        radial-gradient(ellipse 60% 80% at 0% 80%, rgba(255, 218, 185, 0.3), transparent 50%);
     }
 
     h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      margin-bottom: 0.5rem;
-      background: linear-gradient(135deg, var(--snake), var(--food));
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      margin-bottom: 0.35rem;
+      background: linear-gradient(135deg, #ff6b9d 0%, #c44569 50%, #7dd3a8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      filter: drop-shadow(0 2px 4px var(--shadow));
     }
 
     .subtitle {
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 1.25rem;
-      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      letter-spacing: 0.08em;
     }
 
     .game-wrap {
       background: var(--surface);
-      border-radius: 12px;
-      padding: 1rem;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 24px;
+      padding: 1.25rem;
+      box-shadow:
+        0 8px 32px rgba(255, 107, 157, 0.12),
+        0 2px 8px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      border: 2px solid rgba(255, 182, 193, 0.5);
     }
 
     .info {
@@ -71,29 +80,31 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 0.75rem;
-      padding: 0 4px;
+      padding: 0 6px;
     }
 
     .score {
-      font-size: 0.9rem;
-      color: var(--snake);
+      font-size: 1rem;
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .score span {
-      font-weight: 700;
-      margin-left: 0.25rem;
+      margin-left: 0.35rem;
+      color: var(--snake-head);
     }
 
     .controls-hint {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
     #gameCanvas {
       display: block;
-      background: var(--bg);
-      border-radius: 8px;
-      border: 1px solid var(--grid);
+      background: linear-gradient(180deg, #fff8f9 0%, #ffe8ec 100%);
+      border-radius: 16px;
+      border: 2px solid rgba(255, 182, 193, 0.4);
+      box-shadow: inset 0 2px 8px rgba(255, 107, 157, 0.08);
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -101,8 +112,8 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 15, 20, 0.92);
-      border-radius: 8px;
+      background: rgba(255, 245, 247, 0.92);
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -110,7 +121,8 @@
       gap: 1rem;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.35s ease;
+      border: 2px solid rgba(255, 182, 193, 0.3);
     }
 
     .overlay.visible {
@@ -120,40 +132,46 @@
 
     .overlay h2 {
       font-size: 1.5rem;
+      font-weight: 800;
       color: var(--text);
+      letter-spacing: 0.05em;
     }
 
     .overlay .final-score {
       font-size: 1.25rem;
-      color: var(--snake);
+      font-weight: 700;
+      color: var(--accent);
     }
 
     .btn {
       font-family: inherit;
-      font-size: 0.85rem;
-      padding: 0.6rem 1.25rem;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      background: linear-gradient(135deg, var(--snake), var(--snake-head));
-      color: var(--bg);
+      font-size: 0.9rem;
       font-weight: 700;
+      padding: 0.65rem 1.5rem;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff8fa3 0%, #ff6b9d 100%);
+      color: #fff;
       letter-spacing: 0.05em;
-      transition: transform 0.15s, box-shadow 0.15s;
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+      box-shadow: 0 4px 16px rgba(255, 107, 157, 0.35);
     }
 
     .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0, 255, 136, 0.35);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 24px rgba(255, 107, 157, 0.45);
+      filter: brightness(1.05);
     }
 
     .btn:active {
-      transform: translateY(0);
+      transform: translateY(0) scale(0.98);
     }
 
     .canvas-wrap {
       position: relative;
       display: inline-block;
+      border-radius: 16px;
     }
   </style>
 </head>
@@ -230,12 +248,30 @@
       } while (!ok);
     }
 
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
     function draw() {
-      ctx.fillStyle = '#0f0f14';
+      // 动漫风渐变背景
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bgGrad.addColorStop(0, '#fff8f9');
+      bgGrad.addColorStop(1, '#ffe8ec');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 网格线（淡）
-      ctx.strokeStyle = '#1e1e2a';
+      // 柔和网格线
+      ctx.strokeStyle = 'rgba(255, 182, 193, 0.35)';
       ctx.lineWidth = 1;
       for (let i = 0; i <= COLS; i++) {
         ctx.beginPath();
@@ -250,41 +286,87 @@
         ctx.stroke();
       }
 
-      // 食物
-      const pad = 2;
-      ctx.fillStyle = '#ff4757';
+      // 食物：草莓/苹果风圆球 + 高光
+      const fx = food.x * GRID + GRID / 2;
+      const fy = food.y * GRID + GRID / 2;
+      const fr = (GRID - 2) / 2;
+      const foodGrad = ctx.createRadialGradient(fx - fr * 0.3, fy - fr * 0.3, 0, fx, fy, fr);
+      foodGrad.addColorStop(0, '#ffb3c1');
+      foodGrad.addColorStop(0.6, '#ff8fa3');
+      foodGrad.addColorStop(1, '#e85d7a');
+      ctx.fillStyle = foodGrad;
       ctx.beginPath();
-      ctx.arc(
-        food.x * GRID + GRID / 2,
-        food.y * GRID + GRID / 2,
-        (GRID - pad) / 2,
-        0,
-        Math.PI * 2
-      );
+      ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.beginPath();
+      ctx.arc(fx - fr * 0.35, fy - fr * 0.35, fr * 0.25, 0, Math.PI * 2);
       ctx.fill();
 
-      // 蛇身
+      // 蛇身：圆角块 + 渐变，蛇头加动漫大眼睛和腮红
       snake.forEach((seg, i) => {
         const isHead = i === 0;
-        ctx.fillStyle = isHead ? '#00cc6a' : '#00ff88';
-        ctx.fillRect(seg.x * GRID + 1, seg.y * GRID + 1, GRID - 2, GRID - 2);
+        const x = seg.x * GRID;
+        const y = seg.y * GRID;
+        const r = 4;
+        const w = GRID - 2;
+        const h = GRID - 2;
+        const cx = x + GRID / 2;
+        const cy = y + GRID / 2;
+
+        const bodyGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+        bodyGrad.addColorStop(0, isHead ? '#7dd3a8' : '#9de0bd');
+        bodyGrad.addColorStop(0.5, isHead ? '#5ec996' : '#7dd3a8');
+        bodyGrad.addColorStop(1, isHead ? '#4ab884' : '#5ec996');
+        ctx.fillStyle = bodyGrad;
+        roundRect(ctx, x + 1, y + 1, w, h, r);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
         if (isHead) {
-          ctx.fillStyle = '#0f0f14';
-          const eyeSize = 3;
-          const eyeOff = 4;
+          const eyeR = 4;
+          const eyeW = 2.5;
+          const shineR = 1;
+          let ex1, ey1, ex2, ey2, sx1, sy1, sx2, sy2;
           if (dx === 1) {
-            ctx.fillRect(seg.x * GRID + GRID - eyeOff - eyeSize, seg.y * GRID + eyeOff, eyeSize, eyeSize);
-            ctx.fillRect(seg.x * GRID + GRID - eyeOff - eyeSize, seg.y * GRID + GRID - eyeOff - eyeSize, eyeSize, eyeSize);
+            ex1 = cx + 4; ey1 = cy - 4; ex2 = cx + 4; ey2 = cy + 4;
+            sx1 = ex1 + 0.8; sy1 = ey1 - 0.8; sx2 = ex2 + 0.8; sy2 = ey2 - 0.8;
           } else if (dx === -1) {
-            ctx.fillRect(seg.x * GRID + eyeOff, seg.y * GRID + eyeOff, eyeSize, eyeSize);
-            ctx.fillRect(seg.x * GRID + eyeOff, seg.y * GRID + GRID - eyeOff - eyeSize, eyeSize, eyeSize);
+            ex1 = cx - 4; ey1 = cy - 4; ex2 = cx - 4; ey2 = cy + 4;
+            sx1 = ex1 - 0.8; sy1 = ey1 - 0.8; sx2 = ex2 - 0.8; sy2 = ey2 - 0.8;
           } else if (dy === -1) {
-            ctx.fillRect(seg.x * GRID + eyeOff, seg.y * GRID + eyeOff, eyeSize, eyeSize);
-            ctx.fillRect(seg.x * GRID + GRID - eyeOff - eyeSize, seg.y * GRID + eyeOff, eyeSize, eyeSize);
+            ex1 = cx - 4; ey1 = cy - 4; ex2 = cx + 4; ey2 = cy - 4;
+            sx1 = ex1 - 0.8; sy1 = ey1 - 0.8; sx2 = ex2 + 0.8; sy2 = ey2 - 0.8;
           } else {
-            ctx.fillRect(seg.x * GRID + eyeOff, seg.y * GRID + GRID - eyeOff - eyeSize, eyeSize, eyeSize);
-            ctx.fillRect(seg.x * GRID + GRID - eyeOff - eyeSize, seg.y * GRID + GRID - eyeOff - eyeSize, eyeSize, eyeSize);
+            ex1 = cx - 4; ey1 = cy + 4; ex2 = cx + 4; ey2 = cy + 4;
+            sx1 = ex1 - 0.8; sy1 = ey1 + 0.8; sx2 = ex2 + 0.8; sy2 = ey2 + 0.8;
           }
+          ctx.fillStyle = '#3d2c2e';
+          ctx.beginPath();
+          ctx.ellipse(ex1, ey1, eyeW, eyeR, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(ex2, ey2, eyeW, eyeR, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.beginPath();
+          ctx.arc(sx1, sy1, shineR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(sx2, sy2, shineR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 158, 179, 0.5)';
+          ctx.beginPath();
+          ctx.ellipse(cx - 3, cy, 2.5, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cx + 3, cy, 2.5, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
         }
       });
 
